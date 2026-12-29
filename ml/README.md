@@ -34,7 +34,7 @@
 
 ```sh
 cabal repl ml-from-scratch                  # 跟著教材實驗
-cabal test ml-from-scratch                  # 驗收(38 個測試全綠 = 通關)
+cabal test ml-from-scratch                  # 驗收(42 個測試全綠 = 通關)
 cabal test ml-from-scratch -f solutions     # 用參考解答驗證測試
 cabal run linreg                            # 第 1 章:用你寫的函式估房價
 ```

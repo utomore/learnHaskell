@@ -21,7 +21,8 @@ import ML.Types (Matrix (..), Vec, sameLen)
 
 -- | 單一特徵的最佳直線 (斜率, 截距),用公式直接算:
 --   斜率 = Σ(x - x̄)(y - ȳ) / Σ(x - x̄)²,截距 = ȳ - 斜率 * x̄
--- 沒有資料,或 x 全部相同(分母為 0),回 Nothing。
+-- 沒有資料,或 x 全部相同,回 Nothing。
+-- 小心:不能用「分母 == 0」判斷 x 全部相同,原因見教材的「捨入誤差」。
 fitLine :: Vec -> Vec -> Maybe (Double, Double)
 fitLine = undefined
 
@@ -53,13 +54,13 @@ data Scaler = Scaler
   deriving stock (Eq, Show)
 
 -- | 從資料學出每一欄的平均與標準差(除以 n,不是 n - 1)。
--- 標準差為 0 的欄(每筆都一樣)記成 1,避免之後除以零。
+-- 每筆都一樣的欄,標準差記成 1。同樣不能用「標準差 == 0」判斷。
 -- 提示:transpose 之後,每一欄就是一個 row。
 fitScaler :: Matrix -> Scaler
 fitScaler = undefined
 
 -- | 用學到的平均與標準差轉換每一格:(v - 平均) / 標準差。
--- 欄數不合要丟例外。提示:U.imap,第 k 格屬於第 (k `rem` cols) 欄。
+-- 欄數不合要丟例外(用 sameLen "applyScaler")。提示:U.imap,第 k 格屬於第 (k `rem` cols) 欄。
 applyScaler :: Scaler -> Matrix -> Matrix
 applyScaler = undefined
 

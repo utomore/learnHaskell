@@ -75,6 +75,8 @@ spec = do
     it "matVec:欄數不合要丟例外" $
       evaluate (matVec a23 (U.fromList [1, 2])) `shouldThrow` complainsAbout "matVec"
     it "tMatVec:各列加權相加" $ tMatVec a23 (U.fromList [1, 10]) `shouldBeNearV` [41, 52, 63]
+    it "tMatVec:列數不合要丟例外" $
+      evaluate (tMatVec a23 (U.fromList [1, 2, 3])) `shouldThrow` complainsAbout "tMatVec"
     it "transpose:2x3 → 3x2" $ transpose a23 `shouldBe` Matrix 3 2 (U.fromList [1, 4, 2, 5, 3, 6])
     it "matMul:2x3 乘 3x2" $
       matMul a23 (transpose a23) `shouldBe` Matrix 2 2 (U.fromList [14, 32, 32, 77])
@@ -117,6 +119,8 @@ spec = do
         Nothing -> False
     it "fitLine:x 全部相同 → Nothing" $
       fitLine (U.fromList [2, 2, 2]) (U.fromList [1, 2, 3]) `shouldBe` Nothing
+    it "fitLine:x 全部是 0.1(平均有捨入誤差)→ Nothing" $
+      fitLine (U.replicate 3 0.1) (U.fromList [1, 2, 4]) `shouldBe` Nothing
     it "fitLine:沒有資料 → Nothing" $ fitLine U.empty U.empty `shouldBe` Nothing
     it "addBias:最前面多一欄 1" $
       addBias a23 `shouldBe` Matrix 2 4 (U.fromList [1, 1, 2, 3, 1, 4, 5, 6])
@@ -159,6 +163,9 @@ spec = do
     it "fitScaler:每筆都一樣的欄不會變成 NaN" $ do
       let m = Matrix 2 2 (U.fromList [7, 1, 7, 3])
       applyScaler (fitScaler m) m `shouldBe` Matrix 2 2 (U.fromList [0, -1, 0, 1])
+    it "fitScaler:每筆都是 0.1 的欄(平均有捨入誤差)轉成 0" $ do
+      let m = Matrix 3 1 (U.replicate 3 0.1)
+      (applyScaler (fitScaler m) m).cells `shouldBeNearV` [0, 0, 0]
     it "applyScaler:欄數不合要丟例外" $
       evaluate (applyScaler scaler a23) `shouldThrow` complainsAbout "applyScaler"
     it "單一特徵時,梯度下降走到公式解" $ do
@@ -175,6 +182,10 @@ spec = do
           batches = [(one, U.fromList [10]), (one, U.fromList [20])]
       -- 0 → 0 + 0.5*2*10 = 10 → 10 + 0.5*2*(20-10) = 20
       sgdEpoch 0.5 batches (U.fromList [0]) `shouldBeNearV` [20]
+    it "miniBatches:洗過牌的批次,平均坪數不會一路變大" $ do
+      let meanArea (m, _) = U.sum (row (transpose m) 0) / fromIntegral m.rows
+          sorted vs = and (zipWith (<=) vs (drop 1 vs))
+      [seed | seed <- [1 .. 30], sorted (map meanArea (miniBatches seed 16 raw prices))] `shouldBe` []
     it "SGD:30 輪小批次也學回房價公式" $ do
       let epoch w seed = sgdEpoch 0.02 (miniBatches seed 16 x prices) w
       foldl' epoch start [1 .. 30] `shouldSatisfy` nearTruth

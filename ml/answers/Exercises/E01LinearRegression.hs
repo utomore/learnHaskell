@@ -15,11 +15,17 @@ import Data.Vector.Unboxed qualified as U
 import Exercises.E00Linear
 import ML.Types (Matrix (..), Vec, sameLen)
 
+-- | 每一格都一樣(空向量也算)。
+-- 不能改用「變異數 == 0」判斷:三個 0.1 的平均是 0.10000000000000002,
+-- 算出來的變異數很小,但不是 0。
+allSame :: Vec -> Bool
+allSame v = U.all (== U.head v) v
+
 -- | 單一特徵的最佳直線 (斜率, 截距),用公式直接算。
 -- 少於一筆資料,或 x 全部相同(直線是垂直的),回 Nothing。
 fitLine :: Vec -> Vec -> Maybe (Double, Double)
 fitLine x y
-  | U.null x || varX == 0 = Nothing
+  | allSame x = Nothing
   | otherwise = Just (slope, meanY - slope * meanX)
   where
     n = fromIntegral (U.length x)
@@ -69,7 +75,7 @@ data Scaler = Scaler
   deriving stock (Eq, Show)
 
 -- | 從資料學出每一欄的平均與標準差。
--- 標準差為 0 的欄(每筆都一樣)記成 1,避免之後除以零。
+-- 每筆都一樣的欄,標準差記成 1,避免之後除以零(或除以捨入誤差)。
 fitScaler :: Matrix -> Scaler
 fitScaler m = Scaler {means = U.map fst stats, stds = U.map snd stats}
   where
@@ -79,7 +85,7 @@ fitScaler m = Scaler {means = U.map fst stats, stds = U.map snd stats}
     stat c =
       let mean = U.sum c / n
           std = sqrt (U.sum (U.map (\v -> (v - mean) ^ (2 :: Int)) c) / n)
-       in (mean, if std == 0 then 1 else std)
+       in (mean, if allSame c then 1 else std)
 
 -- | 用學到的平均與標準差,把每一欄變成平均 0、標準差 1。
 applyScaler :: Scaler -> Matrix -> Matrix

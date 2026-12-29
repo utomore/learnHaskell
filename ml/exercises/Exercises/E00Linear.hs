@@ -24,7 +24,7 @@ dot :: Vec -> Vec -> Double
 dot = undefined
 
 -- | addScaled a x y = a * x + y。梯度下降的每一步都是它。
--- 長度不合要丟例外。
+-- 長度不合要丟例外(用 sameLen "addScaled")。
 addScaled :: Double -> Vec -> Vec -> Vec
 addScaled = undefined
 
@@ -37,12 +37,13 @@ fromRows = undefined
 row :: Matrix -> Int -> Vec
 row = undefined
 
--- | 矩陣乘向量:每一列和 x 做內積。
+-- | 矩陣乘向量:每一列和 x 做內積。欄數不合要丟例外(用 sameLen "matVec")。
 -- 提示:U.generate 長度 (\i -> 第 i 格的值)。
 matVec :: Matrix -> Vec -> Vec
 matVec = undefined
 
 -- | 轉置後乘向量(Aᵀ y),但不要真的建出轉置矩陣。
+-- 列數不合要丟例外(用 sameLen "tMatVec")。
 -- 提示:結果是「各列乘上 y 的對應係數,再全部加起來」→ foldl' + addScaled。
 tMatVec :: Matrix -> Vec -> Vec
 tMatVec = undefined
@@ -53,6 +54,7 @@ transpose :: Matrix -> Matrix
 transpose = undefined
 
 -- | 矩陣乘法:結果的 (i, j) 是 a 的第 i 列和 b 的第 j 欄的內積。
+-- a 的欄數和 b 的列數不合要丟例外(用 sameLen "matMul")。
 -- 提示:先轉置 b,它的「欄」就變成可以用 row 取出的「列」。
 matMul :: Matrix -> Matrix -> Matrix
 matMul = undefined

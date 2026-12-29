@@ -5,6 +5,7 @@ module ML.Random
   , shuffle
   ) where
 
+import Data.Bits (xor)
 import Data.List (sortOn, unfoldr)
 import Data.Word (Word64)
 import System.Random.SplitMix (mkSMGen, nextDouble)
@@ -22,5 +23,8 @@ gaussians = go . uniforms
     go _ = []
 
 -- | 洗牌:每個元素配一個亂數,照亂數排序。
+--
+-- 種子先和一個常數混合,才不會和 uniforms 用同一種子產生的資料共用亂數。
+-- 共用的話,「照亂數排序」就等於「照資料大小排序」,完全沒洗到。
 shuffle :: Word64 -> [a] -> [a]
-shuffle seed = map snd . sortOn fst . zip (uniforms seed)
+shuffle seed = map snd . sortOn fst . zip (uniforms (seed `xor` 0x5DEECE66D1234567))
