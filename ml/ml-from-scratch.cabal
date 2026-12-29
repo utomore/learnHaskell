@@ -45,6 +45,8 @@ test-suite ml-tests
   type:           exitcode-stdio-1.0
   hs-source-dirs: test
   main-is:        Main.hs
+  -- stack 限制在 1 MB:堆了幾十萬層 thunk 的寫法會直接 stack overflow
+  ghc-options:    -rtsopts -with-rtsopts=-K1m
   build-depends:  ml-from-scratch
                 , hspec >=2.11
                 , hedgehog

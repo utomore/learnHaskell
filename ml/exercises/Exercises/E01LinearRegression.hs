@@ -40,7 +40,8 @@ mseGrad :: Matrix -> Vec -> Vec -> Vec
 mseGrad = undefined
 
 -- | descend 步數 學習率 梯度函式 起點。每一步:w ← w - 學習率 * 梯度(w)。
--- 測試會走二十萬步,累加的 w 要保持嚴格(第 2 級第 5 章)。
+-- 測試會走二十萬步,而且 stack 只給 1 MB:w 要每一步都算完(第 2 級第 5 章),
+-- iterate step w !! n 會堆出二十萬層 thunk 然後 stack overflow。
 descend :: Int -> Double -> (Vec -> Vec) -> Vec -> Vec
 descend = undefined
 
