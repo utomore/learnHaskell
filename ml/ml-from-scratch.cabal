@@ -1,0 +1,51 @@
+cabal-version:      3.4
+name:               ml-from-scratch
+version:            0.1.0.0
+synopsis:           Haskell 教學系列 ML 支線:從零手寫機器學習演算法
+build-type:         Simple
+
+flag solutions
+  description: 用 answers/ 的參考解答取代 exercises/ 的習題骨架
+  default:     False
+  manual:      True
+
+common settings
+  default-language:   GHC2024
+  default-extensions: OverloadedStrings
+                      NoFieldSelectors
+                      OverloadedRecordDot
+  ghc-options:        -Wall -Wcompat
+                      -Wincomplete-uni-patterns
+                      -Wincomplete-record-updates
+  build-depends:      base >=4.20 && <5
+                    , vector >=0.13
+
+library
+  import:          settings
+  hs-source-dirs:  src
+  if flag(solutions)
+    hs-source-dirs: answers
+  else
+    hs-source-dirs: exercises
+  build-depends:   splitmix >=0.1
+  exposed-modules: ML.Types
+                   ML.Random
+                   ML.Data
+                   Exercises.E00Linear
+                   Exercises.E01LinearRegression
+
+executable linreg
+  import:         settings
+  hs-source-dirs: app
+  main-is:        LinReg.hs
+  build-depends:  ml-from-scratch
+
+test-suite ml-tests
+  import:         settings
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is:        Main.hs
+  build-depends:  ml-from-scratch
+                , hspec >=2.11
+                , hedgehog
+                , hspec-hedgehog
