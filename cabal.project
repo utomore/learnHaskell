@@ -2,6 +2,7 @@ packages:
   01-foundations
   02-intermediate
   03-advanced
+  ml
 
 -- 之後每完成一級就加入對應套件:
 --   04-effects
