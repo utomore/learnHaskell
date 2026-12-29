@@ -13,6 +13,7 @@
 | 3 高級 | `03-advanced/` | Phantom types/DataKinds、GADTs、type families、DerivingVia、optics(原理 + optics-core)、streaming(原理 + streamly-core)、效能調校、GHC 9.10–9.14 新語法 | ✅ |
 | 4 進階 | `04-effects/` | Effect System 專章:effectful 為主、bluefin 對照、自訂 effect、選型史 | 🚧 規劃中 |
 | 5 應用 | `05-games/` | **遊戲開發與 ECS**:終端 game loop → apecs ECS → 完整 2D 遊戲 | 🚧 規劃中 |
+| 支線 ML | `ml/` | 從零手寫機器學習演算法:梯度下降 → 自動微分 → 神經網路 → 迷你 GPT。完成 Level 2 即可開始 | 🚧 第 0、1 章完成 |
 
 Level 5 為遊戲開發導向:先用純 Haskell 寫終端小遊戲練 game loop 與狀態管理,
 再進入 **apecs**(Haskell 主流 Entity-Component-System 函式庫)與 2D 渲染,
